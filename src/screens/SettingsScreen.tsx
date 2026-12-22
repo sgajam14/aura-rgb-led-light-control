@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -6,6 +6,7 @@ import { SheetHeader } from '../components/SheetHeader';
 import { GlassCard } from '../components/GlassCard';
 import { useAura } from '../state/AuraContext';
 import { DEVICE_NAME } from '../ble/protocol';
+import { clearDiag, getDiag, onDiagChange } from '../debug/diag';
 import { colors, radii, spacing, type } from '../theme';
 
 const SPEEDS = [
@@ -159,13 +160,60 @@ export function SettingsScreen() {
           </Pressable>
         </Section>
 
+        <DiagnosticsSection />
+
         <Text style={styles.version}>Aura 1.0.0</Text>
       </ScrollView>
     </View>
   );
 }
 
+function fmtTime(t: number) {
+  const d = new Date(t);
+  const p = (n: number) => String(n).padStart(2, '0');
+  return `${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+}
+
+/** Recent background/sync events, newest first. For diagnosing background sync. */
+function DiagnosticsSection() {
+  const [, setVersion] = useState(0);
+  useEffect(() => onDiagChange(() => setVersion((v) => v + 1)), []);
+  const entries = getDiag().slice(-60).reverse();
+
+  return (
+    <Section title="DIAGNOSTICS">
+      <Text style={styles.rowSub}>
+        Recent sync events. A long gap in times means iOS paused the app.
+      </Text>
+      <View style={{ height: 12 }} />
+      {entries.length === 0 ? (
+        <Text style={styles.rowSub}>No events yet.</Text>
+      ) : (
+        entries.map((e, i) => (
+          <Text key={`${e.t}-${i}`} style={styles.diagLine} selectable>
+            {fmtTime(e.t)}  {e.msg}
+          </Text>
+        ))
+      )}
+      <View style={{ height: 12 }} />
+      <Pressable
+        onPress={clearDiag}
+        style={[styles.action, styles.actionQuiet]}
+        accessibilityRole="button"
+      >
+        <Text style={styles.actionText}>Clear Log</Text>
+      </Pressable>
+    </Section>
+  );
+}
+
 const styles = StyleSheet.create({
+  diagLine: {
+    color: 'rgba(255,255,255,0.7)',
+    fontSize: 12,
+    fontFamily: 'Menlo',
+    lineHeight: 18,
+  },
   screen: { flex: 1, backgroundColor: colors.bg },
   body: { paddingHorizontal: spacing(3) },
 

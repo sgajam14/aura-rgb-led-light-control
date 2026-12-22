@@ -10,6 +10,7 @@ import {
   lerp,
   powerCommand,
 } from './protocol';
+import { diag } from '../debug/diag';
 
 export type ConnectionStatus = 'idle' | 'scanning' | 'connecting' | 'connected' | 'disconnected';
 
@@ -44,6 +45,7 @@ export class LedController {
   }
 
   private setStatus(s: ConnectionStatus) {
+    if (s !== this.status) diag(`ble: ${s}`);
     this.status = s;
     this.listeners.forEach((fn) => fn(s));
   }
@@ -191,6 +193,7 @@ export class LedController {
         );
       } catch (e) {
         // A failed write means the link dropped; onDisconnected handles status.
+        diag(`ble: write failed: ${String(e)}`);
         console.warn('[ble] write failed', e);
       }
     }

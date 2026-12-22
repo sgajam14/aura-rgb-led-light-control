@@ -26,7 +26,14 @@ const cache = new Map<string, Palette>();
 
 async function loadPixels(url: string): Promise<Uint8ClampedArray> {
   const target = `${FileSystem.cacheDirectory}art-${Date.now()}.jpg`;
-  const { uri } = await FileSystem.downloadAsync(url, target);
+  // FOREGROUND session: expo-file-system defaults to an iOS *background*
+  // URLSession, and iOS treats background-session transfers started while the
+  // app is backgrounded as discretionary, deferring them indefinitely. That
+  // stalled Spotify sync whenever Aura wasn't on screen. The silent keep-alive
+  // loop keeps the app running, so a plain foreground session completes.
+  const { uri } = await FileSystem.downloadAsync(url, target, {
+    sessionType: FileSystem.FileSystemSessionType.FOREGROUND,
+  });
   const b64 = await FileSystem.readAsStringAsync(uri, {
     encoding: FileSystem.EncodingType.Base64,
   });

@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
+import { AppState } from 'react-native';
 import { getAccessToken } from './auth';
+import { diag } from '../debug/diag';
 import { timing } from '../theme';
 
 export type Track = {
@@ -62,11 +64,14 @@ export function useNowPlaying(enabled: boolean, onTrackChange: (track: Track) =>
 
     let cancelled = false;
 
+    let ticks = 0;
     const tick = async () => {
       try {
         const next = await fetchNowPlaying();
         if (cancelled) return;
         setError(null);
+        // Heartbeat every ~30s: proves polling continues while backgrounded.
+        if (ticks++ % 15 === 0) diag(`spotify: poll ok (${AppState.currentState})`);
         setTrack(next);
 
         if (!next || next.id === committedIdRef.current) return;
@@ -78,6 +83,7 @@ export function useNowPlaying(enabled: boolean, onTrackChange: (track: Track) =>
           callbackRef.current(next);
         }, timing.trackChangeDebounceMs);
       } catch (e) {
+        diag(`spotify: poll failed (${AppState.currentState}): ${String(e)}`);
         if (!cancelled) setError(e instanceof Error ? e.message : 'Spotify unavailable');
       }
     };

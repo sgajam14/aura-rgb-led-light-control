@@ -8,6 +8,8 @@ import React, {
   useState,
 } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { AppState } from 'react-native';
+import { diag, loadDiag } from '../debug/diag';
 import { ledController, ConnectionStatus } from '../ble/LedController';
 import { RGB, rgbToHex } from '../ble/protocol';
 import { chooseColor, extractPalette, PalettePreference } from '../color/extractPalette';
@@ -94,6 +96,13 @@ export function AuraProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => ledController.onStatusChange(setStatus), []);
 
+  // Diagnostics: record foreground/background transitions.
+  useEffect(() => {
+    void loadDiag().then(() => diag('app: launched'));
+    const sub = AppState.addEventListener('change', (s) => diag(`app: ${s}`));
+    return () => sub.remove();
+  }, []);
+
   useEffect(() => {
     (async () => {
       const [s, sc] = await Promise.all([
@@ -132,12 +141,19 @@ export function AuraProvider({ children }: { children: React.ReactNode }) {
   // --- Spotify sync ---
   const onTrackChange = useCallback(
     async (track: Track) => {
-      if (!track.albumArtUrl) return;
+      diag(`track: ${track.name} (${AppState.currentState})`);
+      if (!track.albumArtUrl) {
+        diag('track: no album art');
+        return;
+      }
+      const started = Date.now();
       try {
         const palette = await extractPalette(track.albumArtUrl);
         const picked = chooseColor(palette, settingsRef.current.palettePreference);
         applyColor(picked, true);
+        diag(`color: ${rgbToHex(picked)} after ${Date.now() - started}ms`);
       } catch (e) {
+        diag(`color: extraction failed after ${Date.now() - started}ms: ${String(e)}`);
         console.warn('[color] extraction failed', e);
       }
     },

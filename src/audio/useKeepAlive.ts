@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { Audio, InterruptionModeIOS } from 'expo-av';
+import { diag } from '../debug/diag';
 
 /**
  * Keeps the app running in the background while `enabled` by looping an
@@ -32,13 +33,16 @@ export function useKeepAlive(enabled: boolean) {
           return;
         }
         sound = created.sound;
+        diag('keepalive: silent loop playing');
       } catch (e) {
+        diag(`keepalive: failed to start: ${String(e)}`);
         console.warn('[keepalive] could not start silent loop', e);
       }
     })();
 
     return () => {
       cancelled = true;
+      diag('keepalive: stopped');
       void sound?.unloadAsync().catch(() => {});
     };
   }, [enabled]);
