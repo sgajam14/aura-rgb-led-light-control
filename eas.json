@@ -1,0 +1,28 @@
+{
+  "cli": {
+    "version": ">= 5.9.0",
+    "appVersionSource": "remote"
+  },
+  "build": {
+    "development": {
+      "developmentClient": true,
+      "distribution": "internal",
+      "ios": { "simulator": false }
+    },
+    "production": {
+      "autoIncrement": true,
+      "ios": {
+        "image": "latest"
+      }
+    }
+  },
+  "submit": {
+    "production": {
+      "ios": {
+        "appleId": "shreyash.gajam@gmail.com",
+        "ascAppId": "FILLED_IN_AFTER_FIRST_SUBMIT",
+        "appleTeamId": "YOUR_TEAM_ID"
+      }
+    }
+  }
+}

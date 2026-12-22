@@ -1,0 +1,46 @@
+{
+  "expo": {
+    "name": "Aura",
+    "slug": "aura",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "aura",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#000000",
+    "ios": {
+      "bundleIdentifier": "com.yash.aura",
+      "supportsTablet": false,
+      "infoPlist": {
+        "UIUserInterfaceStyle": "Dark",
+        "NSBluetoothAlwaysUsageDescription": "Aura uses Bluetooth to control the LED strips in your car.",
+        "NSMicrophoneUsageDescription": "Aura uses the microphone to pulse your LEDs in time with music.",
+        "UIBackgroundModes": [
+          "bluetooth-central",
+          "audio"
+        ],
+        "ITSAppUsesNonExemptEncryption": false
+      },
+      "buildNumber": "1"
+    },
+    "plugins": [
+      [
+        "react-native-ble-plx",
+        {
+          "isBackgroundEnabled": true,
+          "modes": [
+            "central"
+          ],
+          "bluetoothAlwaysPermission": "Aura uses Bluetooth to control the LED strips in your car."
+        }
+      ]
+    ],
+    "android": {
+      "permissions": [
+        "android.permission.BLUETOOTH",
+        "android.permission.BLUETOOTH_ADMIN",
+        "android.permission.BLUETOOTH_CONNECT"
+      ],
+      "package": "com.yash.aura"
+    }
+  }
+}
